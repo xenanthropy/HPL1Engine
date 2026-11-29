@@ -71,6 +71,12 @@ namespace hpl {
 		 */
 		cLanguageEntry* GetEntry(const tString& asCat, const tString& asName);
 
+		/**
+		 * Adds an entry (and its category) if the file does not have it yet.
+		 * An existing entry is left as it is. Returns true if it was added.
+		 */
+		bool AddEntryIfMissing(const tString& asCat, const tString& asName, const tWString& asText);
+
 	private:
 		tLanguageCategoryMap m_mapCategories;
 		tWString mwsEmpty;
