@@ -138,7 +138,6 @@ namespace hpl {
 		//DEPTH
 		void SetDepthTestActive(bool abX);
 		void SetDepthTestFunc(eDepthTestFunc aFunc);
-		void SetDepthOffsetActive(bool abX, float afFactor=0, float afUnits=0);
 
 		//ALPHA
 		void SetAlphaTestActive(bool abX);

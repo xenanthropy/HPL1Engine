@@ -1096,21 +1096,6 @@ namespace hpl {
 
 	//-----------------------------------------------------------------------
 
-	void cLowLevelGraphicsSDL::SetDepthOffsetActive(bool abX, float afFactor, float afUnits)
-	{
-		if(abX)
-		{
-			glPolygonOffset(afFactor, afUnits);
-			glEnable(GL_POLYGON_OFFSET_FILL);
-		}
-		else
-		{
-			glDisable(GL_POLYGON_OFFSET_FILL);
-		}
-	}
-
-	//-----------------------------------------------------------------------
-
 	void cLowLevelGraphicsSDL::SetAlphaTestActive(bool abX)
 	{
 		if(abX) glEnable(GL_ALPHA_TEST);

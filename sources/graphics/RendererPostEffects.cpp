@@ -533,18 +533,6 @@ namespace hpl {
 		mpLowLevelGraphics->SetDepthTestActive(true);
 		mpLowLevelGraphics->SetBlendActive(false);
 
-		// Each object is drawn again over its own pixels, so this pass needs
-		// the same depth the scene passes wrote. Its vertex program is not the
-		// one those passes used, and ARB vertex programs only give the same
-		// position when the driver keeps them invariant. Mesa does not, so
-		// large flat surfaces at a shallow angle (the Lake Utuqao ice) passed
-		// and failed the test from frame to frame and flickered between
-		// blurred and sharp. Pull the pass a little toward the camera so it
-		// always covers its own surface. What it draws is the screen itself,
-		// so covering a coplanar decal changes nothing.
-		mpLowLevelGraphics->SetDepthTestFunc(eDepthTestFunc_LessOrEqual);
-		mpLowLevelGraphics->SetDepthOffsetActive(true, -1.0f, -4.0f);
-
 		cCamera3D *pCam = mpRenderList->GetCamera();
 		if(mbMotionBlurFirstTime)
 		{
@@ -625,7 +613,6 @@ namespace hpl {
 		}
 
 		//Reset stuff
-		mpLowLevelGraphics->SetDepthOffsetActive(false);
 		mpMotionBlurFP->UnBind();
 		mpMotionBlurVP->UnBind();
 		mpLowLevelGraphics->SetTexture(0,NULL);
