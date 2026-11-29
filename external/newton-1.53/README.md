@@ -239,16 +239,31 @@ behaviour, to keep the game's physics feel.
     dragging the second end, it keeps within 4 to 5 cm of the hand on 1.53
     and 3 to 6 cm here, whichever end is plugged in first; before, it stayed
     put or flew off as NaN.
+20. Joint stop rows with a contact in the same step (`HPL1CallbackRows` in
+    `joints/NewtonHPL1Joints.h`, used by the slider, hinge and corkscrew), as
+    1.53. HPL1's limit callbacks ask for a stop acceleration of about
+    -speed / dt. 1.53 solves a step once, so the row changes the joint's
+    speed by accel * dt. Newton 4 splits the solve into 4 substeps and gave a
+    motor row the same acceleration in each, so when a contact stopped the
+    body in the first substep the stop row kept pushing for the other three
+    and threw it back out: the desk in level01_18 has two drawers whose backs
+    meet the wall trim about 2 mm past their closed stop, and they bounced
+    back at about 85% of their closing speed (1.53: the contact's own
+    elasticity, 10% with 0.1). The row now aims at the speed 1.53 would end
+    the step with (speed at the start + accel * dt), and each substep asks
+    for what is still missing over the time left. Alone, that is the same
+    constant acceleration as before.
 
 ## Test
 
 `tests/newton153_test.cpp` is a headless test of the layer as HPL1Engine
-uses it: 88 checks covering buffers, shape collision, joint readouts and
+uses it: 89 checks covering buffers, shape collision, joint readouts and
 stop helpers, sleeping/impulse/freeze, ball cone limits, HPL1-style joint
 limit callbacks, materials and contact callbacks, joint utilities, and
 the world box, NaN guard, spin cap, level meshes, continuous
 collision, the inertia of offset shapes, ray casts before the first
-update and a chain with one end made static (the mine cable). It
+update, a chain with one end made static (the mine cable) and a slider
+meeting its stop and a wall in one step (the Shaft 12 drawers). It
 draws nothing, so it runs the same on any machine. From the build folder:
 
 ```sh

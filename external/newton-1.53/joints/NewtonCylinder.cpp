@@ -47,6 +47,7 @@ class NewtonCylinder: public ndJointCylinder
 		// to be ignored; see NewtonHPL1Joints.h.
 		m_desc = ndWeakPtr<ndConstraintDescritor>(&desc);
 		ndJointCylinder::JacobianDerivative(desc);
+		m_rows.Reset(desc);
 		if (m_callback)
 		{
 			UpdateParameters();
@@ -57,16 +58,25 @@ class NewtonCylinder: public ndJointCylinder
 			const unsigned code = m_callback(joint, userDesc);
 			if (code & 1)
 			{
-				HPL1SubmitCallbackRow(this, desc, userDesc[0], false);
+				HPL1SubmitCallbackRow(this, desc, userDesc[0], false, m_rows);
 			}
 			if (code & 2)
 			{
-				HPL1SubmitCallbackRow(this, desc, userDesc[1], true);
+				HPL1SubmitCallbackRow(this, desc, userDesc[1], true, m_rows);
 			}
 		}
 	}
 
+	void JointAccelerations(ndJointAccelerationDecriptor* const desc) override
+	{
+		// HPL1Engine: the callback rows end the step at the speed 1.53 would
+		// give them (see HPL1CallbackRows in NewtonHPL1Joints.h).
+		ndJointCylinder::JointAccelerations(desc);
+		HPL1CallbackRowsAccelerations(this, m_rows, desc);
+	}
+
 	ndWeakPtr<ndConstraintDescritor> m_desc;
+	HPL1CallbackRows m_rows;
 	NewtonCorkscrewCallBack m_callback;
 };
 

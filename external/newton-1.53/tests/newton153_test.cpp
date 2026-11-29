@@ -532,6 +532,40 @@ static void TestLimitCallbacks()
 	}
 }
 
+// A drawer closing against a wall trim that sits just past its stop
+// (level01_18's desk, drawers 2 and 3): the contact and the stop row act in the
+// same step. 1.53 ends that step with the contact's bounce (elasticity x
+// speed); the layer gave the stop row's acceleration again in every Newton 4
+// substep after the contact had already stopped the drawer, and threw it back
+// at most of its speed.
+static float DrawerBounce(float wallGap)
+{
+	NewtonWorld* w = NewtonCreate(NULL, NULL); NewtonSetSolverModel(w, 0); NewtonSetFrictionModel(w, 0);
+	const int def = NewtonMaterialGetDefaultGroupID(w);
+	NewtonMaterialSetDefaultElasticity(w, def, def, 0.1f);
+	float pinX[3] = {1,0,0}, origin[3] = {0,0,0};
+	// made closed (slider position 0 = the stop), then pulled 0.31 m open
+	NewtonBody* b = Box(w, .2f, .2f, .2f, 3, 0, 0, 0, NoForce);
+	if (wallGap >= 0) Box(w, .1f, .4f, .4f, 0, 0.1f + wallGap + 0.05f, 0, 0);
+	NewtonJoint* j = NewtonConstraintCreateSlider(w, origin, pinX, b, NULL);
+	gMin = -1; gMax = 0;
+	NewtonSliderSetUserCallback(j, SliderLimit);
+	float m[16]; Translation(m, -0.31f, 0, 0); NewtonBodySetMatrix(b, m);
+	float v[3] = {1, 0, 0}; NewtonBodySetVelocity(b, v);
+	float back = 0;
+	for (int i = 0; i < 60; i++) { NewtonUpdate(w, kStep); NewtonBodyGetVelocity(b, v); back = std::fmax(back, -v[0]); }
+	NewtonDestroy(w);
+	return back;
+}
+
+static void TestStopAgainstContact()
+{
+	Section("Joint stop with a contact in the same step (Shaft 12 desk drawers)");
+	const float alone = DrawerBounce(-1), wall = DrawerBounce(0.001f);
+	printf("  slider closing at 1 m/s onto its stop: bounces back at %.3f m/s alone, %.3f m/s with a wall 1 mm past the stop (elasticity 0.1)\n", alone, wall);
+	Check("drawer meeting its stop and a wall together bounces back about as 1.53 (under 0.15 m/s)", wall < 0.15f);
+}
+
 //-----------------------------------------------------------------------------
 // 7. Materials and contact callbacks, as HPL1's PhysicsMaterialNewton
 //-----------------------------------------------------------------------------
@@ -1221,6 +1255,7 @@ int main()
 	TestBodies();
 	TestConeLimits();
 	TestLimitCallbacks();
+	TestStopAgainstContact();
 	TestMaterials();
 	TestJointUtilities();
 	TestSafety();

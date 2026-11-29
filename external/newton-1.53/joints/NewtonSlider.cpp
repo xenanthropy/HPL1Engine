@@ -48,6 +48,7 @@ class NewtonSlider: public ndJointSlider
 		// did.
 		m_desc = ndWeakPtr<ndConstraintDescritor>(&desc);
 		ndJointSlider::JacobianDerivative(desc);
+		m_rows.Reset(desc);
 		if (m_callback)
 		{
 			UpdateParameters();
@@ -56,12 +57,21 @@ class NewtonSlider: public ndJointSlider
 			NewtonJoint* const joint = PointerCast<NewtonJoint, NewtonSlider>(this);
 			if (m_callback(joint, &userDesc))
 			{
-				HPL1SubmitCallbackRow(this, desc, userDesc, false);
+				HPL1SubmitCallbackRow(this, desc, userDesc, false, m_rows);
 			}
 		}
 	}
 
+	void JointAccelerations(ndJointAccelerationDecriptor* const desc) override
+	{
+		// HPL1Engine: the callback rows end the step at the speed 1.53 would
+		// give them (see HPL1CallbackRows in NewtonHPL1Joints.h).
+		ndJointSlider::JointAccelerations(desc);
+		HPL1CallbackRowsAccelerations(this, m_rows, desc);
+	}
+
 	ndWeakPtr<ndConstraintDescritor> m_desc;
+	HPL1CallbackRows m_rows;
 	NewtonSliderCallBack m_callback;
 };
 
