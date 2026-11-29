@@ -253,16 +253,23 @@ behaviour, to keep the game's physics feel.
     the step with (speed at the start + accel * dt), and each substep asks
     for what is still missing over the time left. Alone, that is the same
     constant acceleration as before.
+21. Ray casts past a level mesh with no faces (`ForAllSectorsRayHit` in
+    `ndAabbPolygonSoup.cpp`). A tree collision built with no faces has no
+    node array; the other tree walks already checked for that, the ray walk
+    didn't and read through a null pointer. Loading a save in level01_15
+    (Lake Utuqao) casts the player's pick ray from the origin before the
+    camera is placed, through such a mesh's box, and crashed. The ray now
+    skips an empty tree, which has nothing to hit.
 
 ## Test
 
 `tests/newton153_test.cpp` is a headless test of the layer as HPL1Engine
-uses it: 89 checks covering buffers, shape collision, joint readouts and
+uses it: 91 checks covering buffers, shape collision, joint readouts and
 stop helpers, sleeping/impulse/freeze, ball cone limits, HPL1-style joint
 limit callbacks, materials and contact callbacks, joint utilities, and
 the world box, NaN guard, spin cap, level meshes, continuous
 collision, the inertia of offset shapes, ray casts before the first
-update, a chain with one end made static (the mine cable) and a slider
+update and past an empty level mesh, a chain with one end made static (the mine cable) and a slider
 meeting its stop and a wall in one step (the Shaft 12 drawers). It
 draws nothing, so it runs the same on any machine. From the build folder:
 

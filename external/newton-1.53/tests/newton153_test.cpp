@@ -1047,11 +1047,36 @@ static int RayHitsInRow(int count, bool update)
 	return gRayHits;
 }
 
+// A static mesh with no faces (level01_15, Lake Utuqao) is a tree with no
+// nodes. Loading a save there casts the player's pick ray from the origin
+// before the camera is placed, and walking that empty tree crashed.
+static int RayHitsEmptyTree(bool update)
+{
+	NewtonWorld* w = NewtonCreate(NULL, NULL);
+	NewtonCollision* tree = NewtonCreateTreeCollision(w, NULL);
+	NewtonTreeCollisionBeginBuild(tree);
+	NewtonTreeCollisionEndBuild(tree, 1);
+	NewtonBody* b = NewtonCreateBody(w, tree);
+	NewtonReleaseCollision(w, tree);
+	float m[16];
+	Translation(m, 0, 0, 0);
+	NewtonBodySetMatrix(b, m);
+	if (update) Step(w, 1);
+	const float p0[3] = {0, 0, 0};
+	const float p1[3] = {-6.5f, -2.8f, 7.1f};
+	gRayHits = 0;
+	NewtonWorldRayCast(w, p0, p1, CountRayHits, NULL, RayPrefilterAll);
+	NewtonDestroy(w);
+	return gRayHits;
+}
+
 static void TestRayCastBeforeUpdate()
 {
 	Section("Ray casts before the first update");
 	Check("ray through 1000 bodies added this frame hits all of them", RayHitsInRow(1000, false) == 1000);
 	Check("ray through 1000 bodies after an update hits all of them", RayHitsInRow(1000, true) == 1000);
+	Check("ray from the origin past an empty level mesh hits nothing", RayHitsEmptyTree(false) == 0);
+	Check("same after an update", RayHitsEmptyTree(true) == 0);
 }
 
 //-----------------------------------------------------------------------------

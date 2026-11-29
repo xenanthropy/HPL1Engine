@@ -977,6 +977,13 @@ ndVector ndAabbPolygonSoup::ForAllSectorsSupportVertex (const ndVector& dir) con
 
 void ndAabbPolygonSoup::ForAllSectorsRayHit (const ndFastRay& raySrc, ndFloat32 maxParam, ndRayIntersectCallback callback, void* const context) const
 {
+	// A tree built with no faces has no nodes (as ForAllSectors and
+	// ForAllSectorsSupportVertex already check); a ray must not walk it.
+	if (!m_aabb)
+	{
+		return;
+	}
+
 	ndFastRay ray (raySrc);
 	ndFixSizeArray<ndFloat32, DG_STACK_DEPTH> distance;
 	ndFixSizeArray<const ndNode*, DG_STACK_DEPTH> stackPool;
