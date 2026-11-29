@@ -316,6 +316,11 @@ namespace hpl {
 		//DEPTH
 		virtual void SetDepthTestActive(bool abX)=0;
 		virtual void SetDepthTestFunc(eDepthTestFunc aFunc)=0;
+		/**
+		 * Pull filled polygons toward the camera in the depth test
+		 * (glPolygonOffset). Negative values pull closer.
+		 */
+		virtual void SetDepthOffsetActive(bool abX, float afFactor=0, float afUnits=0)=0;
 
 		//ALPHA
 		virtual void SetAlphaTestActive(bool abX)=0;
