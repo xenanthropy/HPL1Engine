@@ -72,6 +72,17 @@ namespace hpl {
 
 	void cGLState_EnvMapReflect::Bind()
 	{
+		// Unit 1 blends in the cube map by the alpha of unit 0, which by
+		// default is diffuse alpha * vertex colour alpha. The vertex program
+		// (Diffuse_EnvMap_Reflect_vp.cg) only writes the colour's rgb, so
+		// its alpha is undefined (ARB_vertex_program). Mesa gives 0, which
+		// takes the reflection away; any other value changes how much shows.
+		// Take the reflection amount from the diffuse alpha alone, as a
+		// vertex alpha of 1 would.
+		mpLowGfx->SetActiveTextureUnit(0);
+		mpLowGfx->SetTextureEnv(eTextureParam_AlphaFunc,eTextureFunc_Replace);
+		mpLowGfx->SetTextureEnv(eTextureParam_AlphaSource0,eTextureSource_Texture);
+
 		mpLowGfx->SetActiveTextureUnit(1);
 		mpLowGfx->SetTextureEnv(eTextureParam_ColorFunc,eTextureFunc_Interpolate);
 		mpLowGfx->SetTextureEnv(eTextureParam_ColorSource2,eTextureSource_Previous);
@@ -80,6 +91,9 @@ namespace hpl {
 
 	void cGLState_EnvMapReflect::UnBind()
 	{
+		mpLowGfx->SetActiveTextureUnit(0);
+		mpLowGfx->SetTextureEnv(eTextureParam_AlphaFunc,eTextureFunc_Modulate);
+
 		mpLowGfx->SetActiveTextureUnit(1);
 		mpLowGfx->SetTextureEnv(eTextureParam_ColorFunc,eTextureFunc_Modulate);
 
